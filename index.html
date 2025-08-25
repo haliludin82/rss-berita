@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>RSS Slideshow</title>
+    <!-- Swiper CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: sans-serif;
+      }
+      .swiper {
+        width: 100vw;
+        height: 100vh;
+      }
+      .slide-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        text-align: center;
+        padding: 20px;
+      }
+      img {
+        max-height: 60vh;
+        border-radius: 12px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Slideshow container -->
+    <div class="swiper">
+      <div class="swiper-wrapper" id="rss-slides"></div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+      async function loadRSS() {
+        const res = await fetch('http://localhost:3000/rss');
+        const data = await res.json();
+        const slidesContainer = document.getElementById('rss-slides');
+
+        (data.item || []).forEach((item) => {
+          const slide = document.createElement('div');
+          slide.className = 'swiper-slide';
+          slide.innerHTML = `
+          <div class="slide-content">
+            <h2>${item.title}</h2>
+            ${
+              item.enclosure?.url
+                ? `<img src="${item.enclosure.url}" alt="img">`
+                : ''
+            }
+            <div>${item.description || ''}</div>
+            <p><small>${new Date(item.pubDate).toLocaleString(
+              'id-ID'
+            )}</small></p>
+          </div>
+        `;
+          slidesContainer.appendChild(slide);
+        });
+
+        // init swiper setelah data masuk
+        new Swiper('.swiper', {
+          loop: true,
+          autoplay: { delay: 5000 },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+          pagination: { el: '.swiper-pagination', clickable: true },
+        });
+      }
+
+      loadRSS();
+    </script>
+  </body>
+</html>

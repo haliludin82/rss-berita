@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Slideshow RSS</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000; /* biar pas aspect ratio beda, sisi kosong jadi hitam */
+      }
+      #slideshow {
+        width: 90vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #slideshow img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* biar gambar menyesuaikan tanpa distorsi */
+      }
+    </style>
+  </head>
+  <body>
+    <div id="slideshow">
+      <h2 style="color: white; text-align: center">Loading...</h2>
+    </div>
+
+    <script>
+      async function loadRSS() {
+        try {
+          const res = await fetch('http://localhost:3000/rss');
+          const data = await res.json();
+
+          let current = 0;
+          const slideshow = document.getElementById('slideshow');
+
+          function showSlide(index) {
+            const item = data[index];
+            slideshow.innerHTML = `
+              <img src="${item.image}" alt="${item.title}">
+              <!-- <h2>${item.title}</h2> -->
+              <!-- <p>${item.description}</p> -->
+            `;
+          }
+
+          showSlide(current);
+          setInterval(() => {
+            current = (current + 1) % data.length;
+            showSlide(current);
+          }, 10000); // ganti tiap 10 detik
+        } catch (err) {
+          console.error('Gagal load RSS:', err);
+          document.getElementById('slideshow').innerHTML =
+            "<p style='color:white;'>Gagal load data RSS</p>";
+        }
+      }
+
+      loadRSS();
+    </script>
+  </body>
+</html>
